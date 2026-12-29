@@ -1,9 +1,9 @@
 /* Kurrency PWA Service Worker — Network-first with offline cache fallback */
-const CACHE_NAME = 'kurrency-kakshagram-v4';
+const CACHE_NAME = 'kurrency-kakshagram-v5';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=4',
+  './styles.css?v=5',
   './app.js?v=4'
 ];
 
