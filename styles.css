@@ -86,6 +86,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   outline-offset: 2px;
 }
 
+/* Ensure [hidden] always overrides author display rules (flex/inline-flex) */
+[hidden] {
+  display: none !important;
+}
+
 /* Scrollbars */
 ::-webkit-scrollbar {
   width: 4px;

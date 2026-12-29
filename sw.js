@@ -1,5 +1,5 @@
 /* Kurrency PWA Service Worker — Offline-first cache */
-const CACHE_NAME = 'kurrency-kakshagram-v1';
+const CACHE_NAME = 'kurrency-kakshagram-v2';
 const ASSETS = [
   './',
   './index.html',
