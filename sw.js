@@ -1,16 +1,20 @@
-/* Kurrency PWA Service Worker — Network-first with offline cache fallback */
-const CACHE_NAME = 'kurrency-kakshagram-v5';
-const ASSETS = [
+/* Kurrency Minimal Service Worker — GitHub Pages /Kurrency/ */
+const CACHE_NAME = 'kurrency-pwa-v6';
+const SHELL_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=5',
-  './app.js?v=4'
+  './manifest.json',
+  './styles.css?v=6',
+  './config.js?v=6',
+  './app.js?v=6',
+  './icons/icon-192.png',
+  './icons/icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => Promise.all(ASSETS.map((url) =>
+      .then((cache) => Promise.all(SHELL_ASSETS.map((url) =>
         fetch(url, { cache: 'reload' })
           .then((res) => (res && res.ok ? cache.put(url, res) : null))
           .catch(() => null)
@@ -31,7 +35,12 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
 
-  if (req.url.includes('script.google.com') || req.url.includes('googleapis.com')) {
+  // Never intercept Supabase API / Realtime / Storage / CDN OCR calls
+  if (
+    req.url.includes('supabase.co') ||
+    req.url.includes('cdn.jsdelivr.net') ||
+    req.url.includes('accounts.google.com')
+  ) {
     return;
   }
 
