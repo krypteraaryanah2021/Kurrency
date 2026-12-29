@@ -1,15 +1,19 @@
-/* Kurrency PWA Service Worker — Offline-first cache */
-const CACHE_NAME = 'kurrency-kakshagram-v2';
+/* Kurrency PWA Service Worker — Network-first with offline cache fallback */
+const CACHE_NAME = 'kurrency-kakshagram-v3';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css',
-  './app.js'
+  './styles.css?v=2',
+  './app.js?v=2'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME)
+      .then((cache) => Promise.all(ASSETS.map((url) => fetch(url, { cache: 'reload' }).then((res) => {
+        if (res && res.ok) return cache.put(url, res);
+      }).catch(() => {}))))
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -30,18 +34,16 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Network-first so GitHub Pages updates appear immediately, falling back to cache offline
   event.respondWith(
-    caches.match(req).then((cached) => {
-      if (cached) return cached;
-      return fetch(req)
-        .then((res) => {
-          if (res && res.status === 200 && res.type === 'basic') {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match('./index.html'));
-    })
+    fetch(req)
+      .then((res) => {
+        if (res && res.status === 200 && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))
   );
 });
