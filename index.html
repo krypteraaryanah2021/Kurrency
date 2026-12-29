@@ -3,172 +3,141 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#4A0404" />
+  <meta name="theme-color" content="#000000" id="themeColorMeta" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Kurrency" />
-  <meta name="description" content="Kurrency — Family & personal financial tracking PWA in the Kakshagram ecosystem. Arthashastra Pay-Yourself-First budgeting, Zero-GPS hotspot map, smart OCR receipt scanner, and Udhari/IOU tracking." />
+  <meta name="description" content="Kurrency — Snapchat-style family & personal finance PWA in the Kakshagram ecosystem. Zero-GPS map, OCR bill camera, Udhari chat, Stories/Wrapped, and Kosha Split." />
 
-  <!-- Inline Web App Manifest (PWA Ready) -->
-  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Kurrency%20%E2%80%94%20Kakshagram%20Finance%22%2C%22short_name%22%3A%22Kurrency%22%2C%22description%22%3A%22Family%20%26%20personal%20Arthashastra%20finance%20PWA%20part%20of%20the%20Kakshagram%20ecosystem.%22%2C%22start_url%22%3A%22.%2Findex.html%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22portrait%22%2C%22background_color%22%3A%22%23FFD700%22%2C%22theme_color%22%3A%22%234A0404%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%253D%27http%253A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%253D%270%25200%2520192%2520192%27%253E%253Crect%2520width%253D%27192%27%2520height%253D%27192%27%2520rx%253D%2744%27%2520fill%253D%27%2523FFD700%27%2F%253E%253Ccircle%2520cx%253D%2796%27%2520cy%253D%2796%27%2520r%253D%2772%27%2520fill%253D%27%25234A0404%27%2520stroke%253D%27%2523F5B800%27%2520stroke-width%253D%278%27%2F%253E%253Ccircle%2520cx%253D%2796%27%2520cy%253D%2796%27%2520r%253D%2758%27%2520fill%253D%27none%27%2520stroke%253D%27%2523FFD700%27%2520stroke-width%253D%273%27%2520stroke-dasharray%253D%276%25206%27%2F%253E%253Ctext%2520x%253D%2796%27%2520y%253D%27118%27%2520text-anchor%253D%27middle%27%2520font-family%253D%27system-ui%2Csans-serif%27%2520font-size%253D%2776%27%2520font-weight%253D%27800%27%2520fill%253D%27%2523FFD700%27%253E%25E2%2582%25B9%253C%2Ftext%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22192x192%20512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D" />
+  <!-- Inline Web App Manifest (Snapchat Yellow #FFFC00 Theme) -->
+  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Kurrency%20%E2%80%94%20Kakshagram%22%2C%22short_name%22%3A%22Kurrency%22%2C%22description%22%3A%22Family%20%26%20personal%20finance%20PWA%20in%20the%20Kakshagram%20ecosystem.%22%2C%22start_url%22%3A%22.%2Findex.html%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22portrait%22%2C%22background_color%22%3A%22%23FFFC00%22%2C%22theme_color%22%3A%22%23000000%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%253D%27http%253A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%253D%270%25200%2520192%2520192%27%253E%253Crect%2520width%253D%27192%2527%2520height%253D%27192%2527%2520rx%253D%2744%2527%2520fill%253D%27%2523FFFC00%27%2F%253E%253Ccircle%2520cx%253D%2796%2527%2520cy%253D%2796%2527%2520r%253D%2756%2527%2520fill%253D%27%2523FFFFFF%27%2520stroke%253D%27%252316191C%27%2520stroke-width%253D%2710%27%2F%253E%253Ctext%2520x%253D%2796%2527%2520y%253D%27118%2527%2520text-anchor%253D%27middle%27%2520font-family%253D%27system-ui%2Csans-serif%27%2520font-size%253D%2770%27%2520font-weight%253D%27800%27%2520fill%253D%27%252316191C%27%253E%25E2%2582%25B9%253C%2Ftext%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22192x192%20512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D" />
 
-  <!-- Inline Coin Favicon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%234A0404' stroke='%23FFD700' stroke-width='4'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='system-ui,sans-serif' font-size='32' font-weight='800' fill='%23FFD700'%3E%E2%82%B9%3C/text%3E%3C/svg%3E" />
+  <!-- Inline Favicon (Snapchat Yellow + Crisp Black Rupee) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FFFC00'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='system-ui,sans-serif' font-size='34' font-weight='900' fill='%2316191C'%3E%E2%82%B9%3C/text%3E%3C/svg%3E" />
 
-  <title>Kurrency — Kakshagram Kosha</title>
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <title>Kurrency</title>
+  <link rel="stylesheet" href="./styles.css?v=4" />
 </head>
 <body>
-  <!-- Ambient Desktop Frame -->
-  <div class="app-shell" id="appShell">
+  <div class="app-shell theme-dark" id="appShell">
 
-    <!-- Compact Top Header -->
+    <!-- Visible Fallback Error Banner (never fails silently / blank) -->
+    <div class="runtime-error-banner" id="runtimeErrorBanner" hidden></div>
+
+    <!-- Floating Snapchat Top Header -->
     <header class="top-header" id="topHeader">
-      <div class="brand-group">
-        <div class="coin-logo" aria-label="Kurrency Coin Icon">
-          <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">
-            <defs>
-              <radialGradient id="coinGoldRim" cx="35%" cy="30%" r="70%">
-                <stop offset="0%" stop-color="#FFF099"/>
-                <stop offset="55%" stop-color="#FFD700"/>
-                <stop offset="100%" stop-color="#C88E00"/>
-              </radialGradient>
-              <radialGradient id="coinMaroonCore" cx="35%" cy="30%" r="75%">
-                <stop offset="0%" stop-color="#7D1422"/>
-                <stop offset="65%" stop-color="#4A0404"/>
-                <stop offset="100%" stop-color="#2D0101"/>
-              </radialGradient>
-            </defs>
-            <circle cx="24" cy="24" r="22" fill="url(#coinGoldRim)" />
-            <circle cx="24" cy="24" r="18.2" fill="url(#coinMaroonCore)" />
-            <circle cx="24" cy="24" r="15.2" fill="none" stroke="#FFD700" stroke-width="1" stroke-dasharray="2.4 2.4" opacity="0.75" />
-            <text x="24" y="31" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="800" fill="#FFD700">₹</text>
-          </svg>
-        </div>
-        <div class="brand-text">
-          <div class="brand-title">Kurrency</div>
-          <div class="brand-sub">Kakshagram Ecosystem</div>
-        </div>
-      </div>
-
-      <div class="header-actions">
-        <!-- Authority Role Badge (Tap to switch Level 3/2/1 for demo) -->
-        <button class="role-badge" id="roleBadgeBtn" type="button" title="Switch Authority Level (CR / Co-Admin / Member)">
-          <span class="role-dot"></span>
-          <span id="roleBadgeText">CR · L3</span>
+      <div class="header-left">
+        <button class="avatar-btn" id="roleBadgeBtn" type="button" title="Switch Authority Level (CR / Co-Admin / Member)" aria-label="Profile and Authority Level">
+          <span class="avatar-circle" id="headerAvatarText">CR</span>
+          <span class="avatar-dot" id="headerAvatarDot"></span>
         </button>
 
-        <!-- Saved Income Allocation Drawer Toggle -->
-        <button class="header-icon-btn gold-pill" id="koshaDrawerBtn" type="button" title="Open Saved Kosha Split Drawer" aria-label="Income Allocation Split">
+        <button class="circle-action-btn" id="searchBtn" type="button" title="Search bills, spaces, UTR & IOUs" aria-label="Search">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7.5"/>
+            <line x1="20" y1="20" x2="16.35" y2="16.35"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="header-title" id="headerTitle"></div>
+
+      <div class="header-right">
+        <button class="circle-action-btn" id="koshaDrawerBtn" type="button" title="Kosha Split — Income Allocation" aria-label="Kosha Split Drawer">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21.21 15.89A10 10 0 1 1 8 2.83"/>
             <path d="M22 12A10 10 0 0 0 12 2v10z"/>
           </svg>
         </button>
 
-        <!-- Settings & Google Sheets Sync -->
-        <button class="header-icon-btn" id="settingsBtn" type="button" title="Settings & Google Sheets Sync" aria-label="Settings">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <button class="circle-action-btn" id="settingsBtn" type="button" title="Settings & Google Sheets Sync" aria-label="Settings and Sync">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"/>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/>
           </svg>
         </button>
       </div>
     </header>
 
-    <!-- Main Viewport (Single Page Tab Views) -->
+    <!-- Main Viewport -->
     <main class="main-viewport" id="mainViewport">
-
-      <!-- TAB 1: MAP (Zero-GPS Hotspots & Wealth Map) -->
-      <section class="tab-view active" id="tab-map" aria-label="Zero-GPS Hotspots and Wealth Map"></section>
-
-      <!-- TAB 2: CHATS (Spaces, Approvals & Udhari/IOU) -->
-      <section class="tab-view" id="tab-chats" aria-label="Spaces, Approvals and Udhari IOU"></section>
-
-      <!-- TAB 3: CAMERA (Smart OCR Bill Scanner) -->
-      <section class="tab-view" id="tab-camera" aria-label="Smart OCR Bill Scanner"></section>
-
-      <!-- TAB 4: STORIES / DISCOVER (Kurrency Wrapped & Transparency) -->
-      <section class="tab-view" id="tab-stories" aria-label="Stories, Discover and Kurrency Wrapped"></section>
-
-      <!-- TAB 5: SPOTLIGHT (Visual Bill Feed) -->
+      <section class="tab-view" id="tab-map" aria-label="Snap Map Zero-GPS Hotspots and Wealth Map"></section>
+      <section class="tab-view" id="tab-chats" aria-label="Chat Spaces, Approvals and Udhari"></section>
+      <section class="tab-view active" id="tab-camera" aria-label="Camera Smart OCR Bill Scanner"></section>
+      <section class="tab-view" id="tab-stories" aria-label="Stories and Kurrency Wrapped"></section>
       <section class="tab-view" id="tab-spotlight" aria-label="Spotlight Visual Bill Feed"></section>
-
     </main>
 
-    <!-- Fixed Bottom 5-Tab Snapchat-Style Navigation Bar -->
+    <!-- Fixed Bottom 5-Tab Snapchat Navigation Bar (Icon-only, crisp) -->
     <nav class="bottom-nav" id="bottomNav" aria-label="Primary Navigation">
-      <button class="nav-tab active" data-tab="map" type="button" aria-label="Map">
+      <button class="nav-tab" data-tab="map" type="button" aria-label="Map">
         <span class="nav-icon">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>
-            <line x1="8" y1="2" x2="8" y2="18"/>
-            <line x1="16" y1="6" x2="16" y2="22"/>
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/>
+            <circle cx="12" cy="10" r="3"/>
           </svg>
         </span>
-        <span class="nav-label">Map</span>
+        <span class="nav-active-pill"></span>
       </button>
 
-      <button class="nav-tab" data-tab="chats" type="button" aria-label="Chats">
+      <button class="nav-tab" data-tab="chats" type="button" aria-label="Chat">
         <span class="nav-icon">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
           </svg>
           <span class="nav-badge" id="chatsBadge" hidden>0</span>
         </span>
-        <span class="nav-label">Chats</span>
+        <span class="nav-active-pill"></span>
       </button>
 
-      <button class="nav-tab nav-camera" data-tab="camera" type="button" aria-label="Camera OCR Scanner">
-        <span class="camera-shutter">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <button class="nav-tab active" data-tab="camera" type="button" aria-label="Camera">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">
             <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
             <circle cx="12" cy="13" r="4"/>
           </svg>
         </span>
-        <span class="nav-label">Scan</span>
+        <span class="nav-active-pill"></span>
       </button>
 
-      <button class="nav-tab" data-tab="stories" type="button" aria-label="Stories and Discover">
+      <button class="nav-tab" data-tab="stories" type="button" aria-label="Stories">
         <span class="nav-icon">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9"/>
-            <circle cx="12" cy="12" r="4"/>
-            <line x1="12" y1="3" x2="12" y2="5"/>
-            <line x1="12" y1="19" x2="12" y2="21"/>
-            <line x1="3" y1="12" x2="5" y2="12"/>
-            <line x1="19" y1="12" x2="21" y2="12"/>
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
           </svg>
           <span class="nav-alert-dot" id="storiesAlertDot" hidden></span>
         </span>
-        <span class="nav-label">Stories</span>
+        <span class="nav-active-pill"></span>
       </button>
 
-      <button class="nav-tab" data-tab="spotlight" type="button" aria-label="Spotlight Visual Bill Feed">
+      <button class="nav-tab" data-tab="spotlight" type="button" aria-label="Spotlight">
         <span class="nav-icon">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="5 3 19 12 5 21 5 3"/>
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="6 4 20 12 6 20 6 4"/>
           </svg>
         </span>
-        <span class="nav-label">Spotlight</span>
+        <span class="nav-active-pill"></span>
       </button>
     </nav>
 
-    <!-- Slide-Over Saved Income Allocation Drawer (Kosha Split) -->
+    <!-- Slide-Up Saved Income Allocation Drawer (Kosha Split) -->
     <div class="overlay-backdrop" id="koshaBackdrop" hidden></div>
     <aside class="drawer-panel" id="koshaDrawer" aria-label="Kosha Split Income Allocation Drawer" aria-hidden="true">
       <div class="drawer-handle"></div>
       <div class="drawer-header">
         <div>
           <h2 class="drawer-title">Kosha Split</h2>
-          <p class="drawer-subtitle">Saved Arthashastra Income Allocation</p>
+          <p class="drawer-subtitle">Arthashastra Pay-Yourself-First Allocation</p>
         </div>
         <button class="circle-close-btn" id="closeKoshaDrawer" type="button" aria-label="Close drawer">✕</button>
       </div>
       <div class="drawer-body" id="koshaDrawerBody"></div>
     </aside>
 
-    <!-- Reusable Bottom Sheet / Modal Container -->
+    <!-- Reusable Bottom Sheet Modal -->
     <div class="overlay-backdrop" id="modalBackdrop" hidden></div>
     <div class="modal-sheet" id="modalSheet" role="dialog" aria-modal="true" hidden>
       <div class="drawer-handle"></div>
@@ -185,11 +154,30 @@
     <!-- Fullscreen Wrapped Viewer Overlay -->
     <div class="wrapped-overlay" id="wrappedOverlay" hidden></div>
 
-    <!-- Toast Notification Stack -->
+    <!-- Toast Notifications -->
     <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   </div>
 
-  <script src="app.js?v=2"></script>
+  <script>
+    window.__kurrencyError = function (msg) {
+      var banner = document.getElementById('runtimeErrorBanner');
+      if (banner) {
+        banner.hidden = false;
+        banner.textContent = 'Kurrency could not start: ' + msg;
+      }
+    };
+    window.addEventListener('error', function (e) {
+      if (window.__kurrencyError && e && e.message) {
+        window.__kurrencyError(e.message);
+      }
+    });
+    window.addEventListener('unhandledrejection', function (e) {
+      if (window.__kurrencyError && e && e.reason) {
+        window.__kurrencyError(String(e.reason));
+      }
+    });
+  </script>
+  <script src="./app.js?v=4"></script>
 </body>
 </html>

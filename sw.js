@@ -1,18 +1,20 @@
 /* Kurrency PWA Service Worker — Network-first with offline cache fallback */
-const CACHE_NAME = 'kurrency-kakshagram-v3';
+const CACHE_NAME = 'kurrency-kakshagram-v4';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=2',
-  './app.js?v=2'
+  './styles.css?v=4',
+  './app.js?v=4'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => Promise.all(ASSETS.map((url) => fetch(url, { cache: 'reload' }).then((res) => {
-        if (res && res.ok) return cache.put(url, res);
-      }).catch(() => {}))))
+      .then((cache) => Promise.all(ASSETS.map((url) =>
+        fetch(url, { cache: 'reload' })
+          .then((res) => (res && res.ok ? cache.put(url, res) : null))
+          .catch(() => null)
+      )))
       .then(() => self.skipWaiting())
   );
 });
@@ -29,12 +31,10 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
 
-  // Never intercept external Google Apps Script webhooks
   if (req.url.includes('script.google.com') || req.url.includes('googleapis.com')) {
     return;
   }
 
-  // Network-first so GitHub Pages updates appear immediately, falling back to cache offline
   event.respondWith(
     fetch(req)
       .then((res) => {
