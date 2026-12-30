@@ -398,7 +398,8 @@
     if (pendingChannel) { sb.removeChannel(pendingChannel); pendingChannel = null; }
     app.mode = 'supabase';
     app.activeMode = profile.active_mode || 'sadasya';
-    app.activeTab = isKoshanayak() ? 'admin' : 'chats';
+    // Always land on Chats with all 5 bottom icons visible (Map · Chat · Camera · Stories · Spotlight)
+    app.activeTab = 'chats';
     hideGates();
     await fetchAllSupabaseData();
     subscribeRealtime();
@@ -473,11 +474,10 @@
   /* ---------- Chrome & Clean Per-Tab Top Bar ---------- */
   function updateChrome() {
     const kn = isKoshanayak();
-    if (kn && app.activeTab === 'camera') app.activeTab = 'admin';
-    if (!kn && app.activeTab === 'admin') app.activeTab = 'chats';
-
-    document.getElementById('navCameraTab').hidden = kn;
-    document.getElementById('navAdminTab').hidden = !kn;
+    // Always keep exact 5 bottom icons visible: Map · Chat · Camera · Stories · Spotlight
+    // (In Koshanayak pure editor mode, camera/OCR/bill-entry actions stay hidden inside the view.)
+    const navCam = document.getElementById('navCameraTab');
+    if (navCam) navCam.hidden = false;
 
     const meta = TAB_META[app.activeTab] || TAB_META.chats;
     const shell = document.getElementById('appShell');
@@ -508,22 +508,23 @@
     chatsBadge.textContent = pendingBills;
     chatsBadge.hidden = pendingBills === 0;
 
-    const pendingUsers = app.profiles.filter((p) => p.approval_status === 'pending').length;
-    const adminBadge = document.getElementById('adminBadge');
-    adminBadge.textContent = pendingUsers + pendingBills;
-    adminBadge.hidden = (pendingUsers + pendingBills) === 0;
-
-    document.querySelectorAll('.nav-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === app.activeTab));
+    document.querySelectorAll('.nav-tab').forEach((b) => {
+      const isActive = b.dataset.tab === app.activeTab || (app.activeTab === 'admin' && b.dataset.tab === 'camera');
+      b.classList.toggle('active', isActive);
+    });
     document.querySelectorAll('.tab-view').forEach((s) => s.classList.toggle('active', s.id === 'tab-' + app.activeTab));
   }
 
   function switchTab(tabId) {
-    if (isKoshanayak() && tabId === 'camera') {
-      showToast('Camera & OCR are hidden in Koshanayak mode', 'error');
-      return;
-    }
     if (tabId !== 'camera') stopLiveCamera();
     if (tabId !== 'chats') app.selectedChatRoom = null;
+    // In Koshanayak pure editor mode, camera slot opens Admin panel (zero camera/OCR/bill-entry!)
+    if (isKoshanayak() && tabId === 'camera') {
+      app.activeTab = 'admin';
+      updateChrome();
+      renderAdminTab();
+      return;
+    }
     app.activeTab = tabId;
     updateChrome();
     renderActiveTab();
@@ -835,7 +836,7 @@
     const el = document.getElementById('tab-camera');
     el.innerHTML = `
       <div class="camera-stage">
-        <video class="camera-video" id="cameraVideo" autoplay playsinline muted style="display:${app.stream ? 'block' : 'none'}"></video>
+        <video class="camera-video ${app.stream ? 'is-live' : ''}" id="cameraVideo" autoplay playsinline muted></video>
         ${app.draft.receipt_data_url && !app.stream ? `<img class="camera-preview-img" src="${app.draft.receipt_data_url}" alt="Receipt" />` : ''}
 
         ${app.ocrStatus ? `
@@ -878,7 +879,10 @@
 
     if (app.stream) {
       const v = document.getElementById('cameraVideo');
-      if (v) v.srcObject = app.stream;
+      if (v) {
+        v.srcObject = app.stream;
+        v.play().catch(() => {});
+      }
     }
 
     const allowBtn = document.getElementById('allowCameraBtn');
@@ -1541,7 +1545,10 @@
     const pendingUsers = app.profiles.filter((p) => p.approval_status === 'pending');
 
     el.innerHTML = `
-      <div class="mode-banner"><span>Koshanayak Pure Editor Mode</span><span>Camera Hidden</span></div>
+      <div class="mode-banner">
+        <span>Koshanayak Editor Mode (Camera Hidden)</span>
+        <button class="btn btn-yellow btn-sm" id="exitEditorModeBtn" type="button" style="padding:4px 10px;font-size:0.68rem">Use Camera</button>
+      </div>
 
       <div class="card">
         <div class="section-head" style="margin-top:0"><h3>Global Year Switch</h3><span class="meta">Active: ${app.activeYear}</span></div>
@@ -1595,6 +1602,8 @@
     `;
 
     el.querySelectorAll('[data-yr]').forEach((b) => b.addEventListener('click', () => setGlobalYear(Number(b.dataset.yr))));
+    const exitBtn = document.getElementById('exitEditorModeBtn');
+    if (exitBtn) exitBtn.addEventListener('click', () => completeRoleSwitch('sadasya', ''));
     document.getElementById('addYrBtn').addEventListener('click', () => {
       const next = Math.max(...app.availableYears, 2026) + 1;
       if (!app.availableYears.includes(next)) app.availableYears.push(next);

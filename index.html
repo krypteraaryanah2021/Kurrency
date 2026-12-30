@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png" />
 
   <title>Kurrency</title>
-  <link rel="stylesheet" href="./styles.css?v=12" />
+  <link rel="stylesheet" href="./styles.css?v=13" />
 </head>
 <body>
   <div class="app-shell theme-light" id="appShell">
@@ -91,23 +91,13 @@
         <span class="nav-active-pill"></span>
       </button>
 
-      <!-- Center tab: Camera for Sadasya/Koshpal; replaced by Admin shield in Koshanayak pure editor mode -->
-      <button class="nav-tab" data-tab="camera" id="navCameraTab" type="button" aria-label="Camera OCR Scanner">
+      <!-- Always visible 5-tab center Camera icon (never swapped out!) -->
+      <button class="nav-tab" data-tab="camera" id="navCameraTab" type="button" aria-label="Camera">
         <span class="nav-icon">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">
             <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
             <circle cx="12" cy="13" r="4"/>
           </svg>
-        </span>
-        <span class="nav-active-pill"></span>
-      </button>
-
-      <button class="nav-tab" data-tab="admin" id="navAdminTab" type="button" aria-label="Koshanayak Admin" hidden>
-        <span class="nav-icon">
-          <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-          </svg>
-          <span class="nav-badge" id="adminBadge" hidden>0</span>
         </span>
         <span class="nav-active-pill"></span>
       </button>
@@ -178,8 +168,8 @@
   <!-- Pinned Supabase JS v2 SDK & Real Tesseract.js v5 OCR Engine -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-  <script src="./config.js?v=12"></script>
-  <script src="./ocr-scanner.js?v=12"></script>
-  <script src="./app.js?v=12"></script>
+  <script src="./config.js?v=13"></script>
+  <script src="./ocr-scanner.js?v=13"></script>
+  <script src="./app.js?v=13"></script>
 </body>
 </html>

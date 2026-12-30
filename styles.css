@@ -733,6 +733,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   position: relative;
   width: 100%;
   height: 100%;
+  z-index: 1;
   background: radial-gradient(circle at 50% 42%, #1C1C20 0%, #0A0A0D 60%, #000000 100%);
   overflow: hidden;
 }
@@ -742,6 +743,14 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   width: 100%;
   height: 100%;
   object-fit: cover;
+  z-index: 1;
+}
+.camera-video {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.camera-video.is-live {
+  opacity: 1;
 }
 .camera-guide {
   position: absolute;
