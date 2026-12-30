@@ -546,26 +546,34 @@
       html += `<div class="empty-state">Year <strong>${app.activeYear}</strong> is completely blank.<br/>No legacy or mock records.</div>`;
     }
 
+    const camSvg = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`;
+    const showCamBtn = !isKoshanayak();
+
     // Submitted Bills with "New Snap" indicator
     if (app.chatFilter === 'all' || app.chatFilter === 'pending') {
       if (pending.length) {
         html += `<div class="chat-section-label">Pending Bills · New Snap</div>`;
         html += pending.map((tx) => `
-          <button class="chat-row" data-open-bill="${tx.id}" type="button">
-            <div class="chat-avatar-ring red">
-              <div class="chat-avatar-inner">
-                ${tx.receipt_url ? `<img src="${escapeHtml(tx.receipt_url)}" alt="" />` : '🧾'}
+          <div class="chat-row">
+            <button class="chat-row-tap" data-open-bill="${tx.id}" type="button">
+              <div class="chat-avatar-ring red">
+                <div class="chat-avatar-inner">
+                  ${tx.receipt_url ? `<img src="${escapeHtml(tx.receipt_url)}" alt="" />` : '🧾'}
+                </div>
               </div>
-            </div>
-            <div class="chat-main">
-              <div class="chat-name">${escapeHtml(tx.title)}</div>
-              <div class="chat-sub unread">
-                <span class="new-snap-sq"></span>
-                <span>New Snap • ${escapeHtml(tx.paid_by_name)} • ${escapeHtml(tx.category)}</span>
+              <div class="chat-main">
+                <div class="chat-name">${escapeHtml(tx.title)}</div>
+                <div class="chat-sub unread">
+                  <span class="new-snap-sq"></span>
+                  <span>New Snap • ${escapeHtml(tx.paid_by_name)} • ${escapeHtml(tx.category)}</span>
+                </div>
               </div>
+            </button>
+            <div class="chat-right num">
+              <span>${fmtINR(tx.amount)}</span>
+              ${showCamBtn ? `<button class="chat-cam-btn" data-jump-camera type="button" title="Scan bill" aria-label="Open OCR Camera">${camSvg}</button>` : ''}
             </div>
-            <div class="chat-right num">${fmtINR(tx.amount)}</div>
-          </button>
+          </div>
         `).join('');
       } else if (app.chatFilter === 'pending') {
         html += `<div class="empty-state">No pending bills awaiting review.</div>`;
@@ -577,21 +585,26 @@
       if (approved.length) {
         html += `<div class="chat-section-label">Approved Bills</div>`;
         html += approved.map((tx) => `
-          <button class="chat-row" data-open-bill="${tx.id}" type="button">
-            <div class="chat-avatar-ring green">
-              <div class="chat-avatar-inner">
-                ${tx.receipt_url ? `<img src="${escapeHtml(tx.receipt_url)}" alt="" />` : '✅'}
+          <div class="chat-row">
+            <button class="chat-row-tap" data-open-bill="${tx.id}" type="button">
+              <div class="chat-avatar-ring green">
+                <div class="chat-avatar-inner">
+                  ${tx.receipt_url ? `<img src="${escapeHtml(tx.receipt_url)}" alt="" />` : '✅'}
+                </div>
               </div>
-            </div>
-            <div class="chat-main">
-              <div class="chat-name">${escapeHtml(tx.title)}</div>
-              <div class="chat-sub">
-                <span class="status-sq green"></span>
-                <span>Approved • ${escapeHtml(tx.expense_date)} • ${escapeHtml(tx.paid_by_name)}</span>
+              <div class="chat-main">
+                <div class="chat-name">${escapeHtml(tx.title)}</div>
+                <div class="chat-sub">
+                  <span class="status-sq green"></span>
+                  <span>Approved • ${escapeHtml(tx.expense_date)} • ${escapeHtml(tx.paid_by_name)}</span>
+                </div>
               </div>
+            </button>
+            <div class="chat-right num">
+              <span>${fmtINR(tx.amount)}</span>
+              ${showCamBtn ? `<button class="chat-cam-btn" data-jump-camera type="button" title="Scan bill" aria-label="Open OCR Camera">${camSvg}</button>` : ''}
             </div>
-            <div class="chat-right num">${fmtINR(tx.amount)}</div>
-          </button>
+          </div>
         `).join('');
       } else if (app.chatFilter === 'approved') {
         html += `<div class="empty-state">No approved bills in ${app.activeYear}.</div>`;
@@ -634,6 +647,7 @@
       `).join('') || `<div class="text-muted" style="padding:10px 0">Start a conversation below.</div>`;
       html += `</div>
         <form class="chat-composer" id="chatSendForm">
+          ${showCamBtn ? `<button class="chat-cam-btn" data-jump-camera type="button" title="Scan receipt" aria-label="Open OCR Camera">${camSvg}</button>` : ''}
           <input class="input" id="chatMsgInput" type="text" placeholder="Message group..." required />
           <button class="btn btn-blue btn-sm" type="submit">Send</button>
         </form>
@@ -645,6 +659,7 @@
     el.querySelectorAll('[data-cf]').forEach((b) => b.addEventListener('click', () => { app.chatFilter = b.dataset.cf; renderChatsTab(); }));
     el.querySelectorAll('[data-open-bill]').forEach((b) => b.addEventListener('click', () => openBillDetailSheet(Number(b.dataset.openBill))));
     el.querySelectorAll('[data-open-rina]').forEach((b) => b.addEventListener('click', () => openRinaSheet(Number(b.dataset.openRina))));
+    el.querySelectorAll('[data-jump-camera]').forEach((b) => b.addEventListener('click', () => switchTab('camera')));
     const sendForm = document.getElementById('chatSendForm');
     if (sendForm) sendForm.addEventListener('submit', handleSendChat);
   }
