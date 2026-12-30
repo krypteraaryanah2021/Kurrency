@@ -3,55 +3,53 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#000000" id="themeColorMeta" />
+  <meta name="theme-color" content="#FFFC00" id="themeColorMeta" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Kurrency" />
-  <meta name="description" content="Kurrency — Snapchat-inspired group & personal expense tracker PWA with Supabase Realtime, OCR receipt scanner, and Rina (ऋण) tracking." />
+  <meta name="description" content="Kurrency — Snapchat-style expense tracker PWA with real Tesseract OCR, dark spending heatmap, clean group bill feeds, and Supabase Realtime." />
 
-  <!-- PWA Manifest & Real PNG Icons -->
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png" />
 
   <title>Kurrency</title>
-  <link rel="stylesheet" href="./styles.css?v=9" />
+  <link rel="stylesheet" href="./styles.css?v=10" />
 </head>
 <body>
   <div class="app-shell theme-light" id="appShell">
 
-    <!-- Visible Fallback Error Banner (never fails silently / blank) -->
+    <!-- Visible Fallback Error Banner -->
     <div class="runtime-error-banner" id="runtimeErrorBanner" hidden></div>
 
-    <!-- Auth / Google OAuth Sign-In Screen -->
-    <section class="auth-gate" id="authGate" hidden aria-label="Sign in to Kurrency"></section>
+    <!-- Full-Screen Yellow Login Gate -->
+    <section class="auth-gate login-yellow" id="authGate" hidden aria-label="Sign in to Kurrency"></section>
 
-    <!-- Pending Approval Gate (for newly signed-in Google users awaiting Koshanayak) -->
-    <section class="auth-gate" id="pendingGate" hidden aria-label="Pending Koshanayak Approval"></section>
+    <!-- Strict CR Approval Gate -->
+    <section class="auth-gate" id="pendingGate" hidden aria-label="Waiting for CR's Approval"></section>
 
-    <!-- Floating Snapchat Top Header -->
+    <!-- Floating Top Header (clean per-tab icons: Camera & Spotlight show ONLY profile avatar) -->
     <header class="top-header" id="topHeader">
       <div class="header-left">
-        <button class="avatar-btn" id="profileRoleBtn" type="button" title="Role & Authority" aria-label="Profile and Role">
+        <button class="avatar-btn" id="profileRoleBtn" type="button" title="Profile, Role Gates & Settings" aria-label="Profile and Role Gates">
           <span class="avatar-circle" id="headerAvatarText">S</span>
           <span class="avatar-dot" id="headerAvatarDot"></span>
         </button>
-
-        <button class="circle-action-btn" id="yearPillBtn" type="button" title="Active Year" aria-label="Active Year">
-          <span id="headerYearText" style="font-size:0.7rem;font-weight:900">2026</span>
-        </button>
       </div>
 
-      <div class="header-title" id="headerTitle"></div>
+      <div class="header-title" id="headerTitle">Kurrency</div>
 
-      <div class="header-right">
-        <button class="circle-action-btn" id="searchBtn" type="button" title="Search" aria-label="Search">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="7.5"/>
-            <line x1="20" y1="20" x2="16.35" y2="16.35"/>
+      <div class="header-right" id="headerRight">
+        <!-- Three dots (...) menu shown on Kurrency (Chats) tab -->
+        <button class="circle-action-btn" id="chatMenuBtn" type="button" title="Chat options" aria-label="Chat menu" hidden>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+            <circle cx="5" cy="12" r="2"/>
+            <circle cx="12" cy="12" r="2"/>
+            <circle cx="19" cy="12" r="2"/>
           </svg>
         </button>
 
+        <!-- Settings icon shown on Map, Stories & Admin (hidden on Camera & Spotlight) -->
         <button class="circle-action-btn" id="settingsBtn" type="button" title="Settings & Export" aria-label="Settings">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"/>
@@ -63,18 +61,29 @@
 
     <!-- Main Viewport -->
     <main class="main-viewport" id="mainViewport">
-      <section class="tab-view" id="tab-chats" aria-label="Group Chats, In-Chat Approvals and Rina"></section>
-      <section class="tab-view" id="tab-camera" aria-label="Real Camera and Gallery OCR Scanner"></section>
+      <section class="tab-view" id="tab-map" aria-label="Spending Heatmap"></section>
+      <section class="tab-view" id="tab-chats" aria-label="Kurrency Chats"></section>
+      <section class="tab-view" id="tab-camera" aria-label="Camera and Gallery OCR Scanner"></section>
       <section class="tab-view" id="tab-stories" aria-label="Stories and Discover"></section>
       <section class="tab-view" id="tab-spotlight" aria-label="Spotlight Approved Bills Feed"></section>
-      <section class="tab-view" id="tab-admin" aria-label="Koshanayak Pure Editor Admin Panel"></section>
+      <section class="tab-view" id="tab-admin" aria-label="Koshanayak Pure Editor Panel"></section>
     </main>
 
-    <!-- Fixed Bottom Snapchat Navigation Bar -->
+    <!-- Fixed 5-Tab Bottom Navigation: Map · Chat · Camera · Stories · Spotlight -->
     <nav class="bottom-nav" id="bottomNav" aria-label="Primary Navigation">
-      <button class="nav-tab" data-tab="chats" type="button" aria-label="Group Chats">
+      <button class="nav-tab" data-tab="map" type="button" aria-label="Map">
         <span class="nav-icon">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+        </span>
+        <span class="nav-active-pill"></span>
+      </button>
+
+      <button class="nav-tab" data-tab="chats" type="button" aria-label="Kurrency Chats">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
           </svg>
           <span class="nav-badge" id="chatsBadge" hidden>0</span>
@@ -82,10 +91,10 @@
         <span class="nav-active-pill"></span>
       </button>
 
-      <!-- Hidden automatically in Koshanayak (Level 3) pure editor mode -->
-      <button class="nav-tab" data-tab="camera" id="navCameraTab" type="button" aria-label="OCR Camera Scanner">
+      <!-- Center tab: Camera for Sadasya/Koshpal; replaced by Admin shield in Koshanayak pure editor mode -->
+      <button class="nav-tab" data-tab="camera" id="navCameraTab" type="button" aria-label="Camera OCR Scanner">
         <span class="nav-icon">
-          <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">
             <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
             <circle cx="12" cy="13" r="4"/>
           </svg>
@@ -93,9 +102,19 @@
         <span class="nav-active-pill"></span>
       </button>
 
-      <button class="nav-tab" data-tab="stories" type="button" aria-label="Stories and Discover">
+      <button class="nav-tab" data-tab="admin" id="navAdminTab" type="button" aria-label="Koshanayak Admin" hidden>
         <span class="nav-icon">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          <span class="nav-badge" id="adminBadge" hidden>0</span>
+        </span>
+        <span class="nav-active-pill"></span>
+      </button>
+
+      <button class="nav-tab" data-tab="stories" type="button" aria-label="Stories">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">
             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
             <circle cx="9" cy="7" r="4"/>
             <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
@@ -107,20 +126,9 @@
 
       <button class="nav-tab" data-tab="spotlight" type="button" aria-label="Spotlight">
         <span class="nav-icon">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="6 4 20 12 6 20 6 4"/>
           </svg>
-        </span>
-        <span class="nav-active-pill"></span>
-      </button>
-
-      <!-- Shown exclusively in Koshanayak (Level 3) pure editor mode -->
-      <button class="nav-tab" data-tab="admin" id="navAdminTab" type="button" aria-label="Koshanayak Admin Panel" hidden>
-        <span class="nav-icon">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-          </svg>
-          <span class="nav-badge" id="adminBadge" hidden>0</span>
         </span>
         <span class="nav-active-pill"></span>
       </button>
@@ -143,10 +151,10 @@
       <img id="lightboxImg" src="" alt="Receipt full view" />
     </div>
 
-    <!-- Fullscreen Story Viewer Overlay -->
+    <!-- Fullscreen Story Viewer -->
     <div class="story-overlay" id="storyOverlay" hidden></div>
 
-    <!-- Toast Notifications -->
+    <!-- Toast Stack -->
     <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   </div>
@@ -170,8 +178,8 @@
   <!-- Pinned Supabase JS v2 SDK & Real Tesseract.js v5 OCR Engine -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-  <script src="./config.js?v=9"></script>
-  <script src="./ocr-scanner.js?v=9"></script>
-  <script src="./app.js?v=9"></script>
+  <script src="./config.js?v=10"></script>
+  <script src="./ocr-scanner.js?v=10"></script>
+  <script src="./app.js?v=10"></script>
 </body>
 </html>

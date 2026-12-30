@@ -123,8 +123,39 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   text-align: center;
   overflow-y: auto;
 }
-.auth-gate.yellow-top {
-  background: linear-gradient(180deg, var(--snap-yellow) 0%, #FFFDF0 46%, #FFFFFF 100%);
+.auth-gate.login-yellow {
+  background: var(--snap-yellow);
+  justify-content: center;
+  gap: 44px;
+}
+.auth-ghost-svg {
+  width: 132px;
+  height: 132px;
+  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.14));
+}
+.auth-google-btn-white {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
+  padding: 15px 22px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #111315;
+  font-size: 0.94rem;
+  font-weight: 800;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+}
+.auth-google-btn-white:active { transform: scale(0.97); }
+.auth-demo-subtle {
+  margin-top: 12px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: rgba(17, 19, 21, 0.68);
+  text-decoration: underline;
 }
 .auth-logo-wrap {
   margin-top: 28px;
@@ -320,6 +351,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   padding-left: 14px;
   padding-right: 14px;
 }
+#tab-map {
+  background: #0B0E14;
+  color: #FFFFFF;
+  padding: calc(var(--header-h) + var(--safe-top) + 8px) 14px calc(var(--nav-h) + var(--safe-bottom) + 20px);
+}
 #tab-camera {
   background: var(--bg-black);
   overflow: hidden;
@@ -381,6 +417,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   border-radius: 50%;
   background: transparent;
 }
+.nav-tab.active[data-tab="map"] { color: var(--snap-green); }
+.nav-tab.active[data-tab="map"] .nav-active-pill { background: var(--snap-green); }
 .nav-tab.active[data-tab="chats"] { color: var(--snap-blue); }
 .nav-tab.active[data-tab="chats"] .nav-active-pill { background: var(--snap-blue); }
 .nav-tab.active[data-tab="camera"] { color: var(--snap-yellow); }
@@ -1183,4 +1221,201 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+
+/* =====================================================================
+   DARK SPENDING HEATMAP (Map Tab)
+   ===================================================================== */
+.map-filter-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.map-pill {
+  flex: 0 0 auto;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.map-pill.active {
+  background: var(--snap-yellow);
+  color: #000000;
+  border-color: var(--snap-yellow);
+}
+.heatmap-canvas {
+  position: relative;
+  border-radius: 22px;
+  min-height: 290px;
+  padding: 16px 12px;
+  margin-bottom: 14px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 24% 32%, rgba(242, 60, 87, 0.34), transparent 42%),
+    radial-gradient(circle at 74% 66%, rgba(255, 252, 0, 0.24), transparent 42%),
+    radial-gradient(circle at 60% 24%, rgba(15, 173, 255, 0.2), transparent 40%),
+    linear-gradient(180deg, #101520 0%, #090C12 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.heatmap-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 32px 32px;
+  pointer-events: none;
+}
+.heat-pin-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.heat-pin {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 12px;
+  border-radius: 16px;
+  background: rgba(17, 22, 33, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  text-align: left;
+  backdrop-filter: blur(8px);
+}
+.heat-pin.hot {
+  border-color: rgba(242, 60, 87, 0.65);
+  box-shadow: 0 0 22px rgba(242, 60, 87, 0.28);
+}
+.heat-pin.warm {
+  border-color: rgba(255, 252, 0, 0.5);
+  box-shadow: 0 0 18px rgba(255, 252, 0, 0.18);
+}
+.heat-pin.cool {
+  border-color: rgba(15, 173, 255, 0.45);
+}
+.heat-pin-merchant {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #FFFFFF;
+  line-height: 1.2;
+}
+.heat-pin-amt {
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: var(--snap-yellow);
+}
+.heat-pin-meta {
+  font-size: 0.66rem;
+  color: rgba(255, 255, 255, 0.62);
+}
+.map-bill-card {
+  background: #141923;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  color: #FFFFFF;
+}
+
+/* Camera Allow Permission Card */
+.cam-allow-card {
+  position: relative;
+  z-index: 12;
+  background: rgba(18, 18, 22, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(12px);
+  border-radius: 22px;
+  padding: 18px 20px;
+  text-align: center;
+  max-width: 260px;
+  pointer-events: auto;
+}
+.cam-allow-btn {
+  margin-top: 12px;
+  padding: 10px 26px;
+  border-radius: 999px;
+  background: var(--snap-yellow);
+  color: #000000;
+  font-size: 0.86rem;
+  font-weight: 900;
+}
+
+/* Clean Search Bar inside Kurrency Chat List */
+.kurrency-search-wrap {
+  padding: 8px 14px 6px;
+  background: #FFFFFF;
+  border-bottom: 1px solid var(--bg-subtle);
+}
+.kurrency-search-input {
+  width: 100%;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: none;
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+.kurrency-search-input:focus {
+  outline: 2px solid var(--snap-blue);
+  background: #FFFFFF;
+}
+
+/* Spotlight saved state */
+.spot-rail-btn.saved .spot-rail-icon {
+  background: var(--snap-red);
+  border-color: var(--snap-red);
+}
+
+/* 4-option three-dots menu row */
+.menu-sheet-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 14px 12px;
+  border-radius: 14px;
+  background: var(--bg-card);
+  margin-bottom: 8px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  text-align: left;
+}
+.menu-sheet-row:active { background: var(--bg-subtle); }
+
+/* Chat Room Bill-Only Feed */
+.bill-snap-card {
+  border: 1px solid var(--border-light);
+  border-radius: 18px;
+  overflow: hidden;
+  background: #FFFFFF;
+  margin-bottom: 12px;
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.06);
+}
+.bill-snap-card img {
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  display: block;
+  cursor: zoom-in;
+}
+.bill-snap-body {
+  padding: 12px 14px;
 }

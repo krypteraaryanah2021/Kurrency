@@ -69,6 +69,9 @@ create table if not exists public.expenses (
   receipt_url text not null default '',
   receipt_path text not null default '',
   split_members jsonb not null default '[]'::jsonb,
+  chat_room_id text not null default 'personal',
+  vault_folder text not null default '',
+  comments jsonb not null default '[]'::jsonb,
   status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
   reviewed_by uuid references auth.users(id) on delete set null,
   reviewed_at timestamptz,
@@ -116,6 +119,16 @@ create table if not exists public.chat_messages (
   sender_name text not null default 'Member',
   message_type text not null default 'text' check (message_type in ('text', 'bill', 'status')),
   body text not null,
+  created_at timestamptz not null default now()
+);
+
+-- User-created Chats & Groups (Personal Chat + custom Chats/Groups)
+create table if not exists public.chat_rooms (
+  id text primary key,
+  name text not null,
+  room_type text not null default 'group' check (room_type in ('personal', 'direct', 'group')),
+  members jsonb not null default '[]'::jsonb,
+  created_by uuid references auth.users(id) on delete set null,
   created_at timestamptz not null default now()
 );
 
@@ -346,11 +359,12 @@ alter table public.expenses enable row level security;
 alter table public.rina_entries enable row level security;
 alter table public.daily_stories enable row level security;
 alter table public.chat_messages enable row level security;
+alter table public.chat_rooms enable row level security;
 alter table public.audit_log enable row level security;
 
 -- Explicit API grants
 grant select, insert, update, delete on public.profiles, public.app_settings, public.categories,
-  public.expenses, public.rina_entries, public.daily_stories, public.chat_messages, public.audit_log
+  public.expenses, public.rina_entries, public.daily_stories, public.chat_messages, public.chat_rooms, public.audit_log
   to authenticated;
 
 -- PROFILES
@@ -488,6 +502,28 @@ create policy "chat_delete_koshanayak" on public.chat_messages
   for delete to authenticated
   using ((select private.is_koshanayak()));
 
+-- CHAT ROOMS (Personal Chat + user-created Chats/Groups)
+drop policy if exists "chat_rooms_select_approved" on public.chat_rooms;
+create policy "chat_rooms_select_approved" on public.chat_rooms
+  for select to authenticated
+  using ((select private.is_approved()));
+
+drop policy if exists "chat_rooms_insert_approved" on public.chat_rooms;
+create policy "chat_rooms_insert_approved" on public.chat_rooms
+  for insert to authenticated
+  with check ((select private.is_approved()));
+
+drop policy if exists "chat_rooms_update_approved" on public.chat_rooms;
+create policy "chat_rooms_update_approved" on public.chat_rooms
+  for update to authenticated
+  using ((select private.is_approved()))
+  with check ((select private.is_approved()));
+
+drop policy if exists "chat_rooms_delete_koshanayak" on public.chat_rooms;
+create policy "chat_rooms_delete_koshanayak" on public.chat_rooms
+  for delete to authenticated
+  using ((select private.is_koshanayak()));
+
 -- AUDIT LOG
 drop policy if exists "audit_select_koshanayak" on public.audit_log;
 create policy "audit_select_koshanayak" on public.audit_log
@@ -559,6 +595,16 @@ do $$
 begin
   alter publication supabase_realtime add table public.profiles;
 exception when duplicate_object then null; end $$;
+do $$
+begin
+  alter publication supabase_realtime add table public.chat_rooms;
+exception when duplicate_object then null; end $$;
+
+-- Safe column upgrades if an older schema.sql was already executed
+alter table public.expenses add column if not exists chat_room_id text not null default 'personal';
+alter table public.expenses add column if not exists vault_folder text not null default '';
+alter table public.expenses add column if not exists comments jsonb not null default '[]'::jsonb;
+create index if not exists idx_expenses_chat_room_id on public.expenses (chat_room_id);
 
 -- =====================================================================
 -- 11. DEFAULT SEED ROWS (app_settings + default categories)

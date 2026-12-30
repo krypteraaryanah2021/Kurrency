@@ -1,13 +1,13 @@
-/* Kurrency Minimal Service Worker — GitHub Pages /Kurrency/ */
-const CACHE_NAME = 'kurrency-pwa-v9';
+/* Kurrency Service Worker — Network-first with offline shell cache */
+const CACHE_NAME = 'kurrency-pwa-v10';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './styles.css?v=9',
-  './config.js?v=9',
-  './ocr-scanner.js?v=9',
-  './app.js?v=9',
+  './styles.css?v=10',
+  './config.js?v=10',
+  './ocr-scanner.js?v=10',
+  './app.js?v=10',
   './icons/icon-192.png',
   './icons/icon-512.png'
 ];
@@ -36,7 +36,6 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
 
-  // Never intercept Supabase API / Realtime / Storage / CDN OCR calls
   if (
     req.url.includes('supabase.co') ||
     req.url.includes('cdn.jsdelivr.net') ||
