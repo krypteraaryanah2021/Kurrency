@@ -1,13 +1,13 @@
 /* Kurrency Service Worker — Network-first with offline shell cache */
-const CACHE_NAME = 'kurrency-pwa-v11';
+const CACHE_NAME = 'kurrency-pwa-v12';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './styles.css?v=11',
-  './config.js?v=11',
-  './ocr-scanner.js?v=11',
-  './app.js?v=11',
+  './styles.css?v=12',
+  './config.js?v=12',
+  './ocr-scanner.js?v=12',
+  './app.js?v=12',
   './icons/icon-192.png',
   './icons/icon-512.png'
 ];
