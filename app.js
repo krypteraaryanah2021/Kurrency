@@ -51,7 +51,6 @@
   let sb = null;
   let realtimeChannel = null;
   let pendingChannel = null;
-  let tesseractPromise = null;
 
   /* ---------- Application State ---------- */
   const app = {
@@ -911,42 +910,6 @@
     }
   }
 
-  function dataUrlToBlob(dataUrl) {
-    const parts = dataUrl.split(',');
-    const mimeMatch = parts[0].match(/:(.*?);/);
-    const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
-    const binary = atob(parts[1]);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-    return new Blob([bytes], { type: mime });
-  }
-
-  function captureFrameFromVideo() {
-    const v = document.getElementById('cameraVideo');
-    if (!v || !v.videoWidth || !v.videoHeight) {
-      showToast('Camera frame not ready yet — wait a second and tap shutter again', 'error');
-      return;
-    }
-    const canvas = document.createElement('canvas');
-    const scale = Math.min(1, 1400 / v.videoWidth);
-    canvas.width = Math.round(v.videoWidth * scale);
-    canvas.height = Math.round(v.videoHeight * scale);
-    canvas.getContext('2d').drawImage(v, 0, 0, canvas.width, canvas.height);
-    const frameDataUrl = canvas.toDataURL('image/jpeg', 0.88);
-    stopLiveCamera();
-
-    if (canvas.toBlob) {
-      canvas.toBlob((blob) => {
-        const finalBlob = blob || dataUrlToBlob(frameDataUrl);
-        const file = new File([finalBlob], `receipt-${Date.now()}.jpg`, { type: 'image/jpeg' });
-        processReceiptFile(file, frameDataUrl);
-      }, 'image/jpeg', 0.88);
-    } else {
-      const file = new File([dataUrlToBlob(frameDataUrl)], `receipt-${Date.now()}.jpg`, { type: 'image/jpeg' });
-      processReceiptFile(file, frameDataUrl);
-    }
-  }
-
   function setOcrProgress(label, pct) {
     app.ocrStatus = label;
     app.ocrProgress = Math.max(0, Math.min(100, Math.round(pct || 0)));
@@ -956,259 +919,98 @@
     if (bar) bar.style.width = `${Math.max(6, app.ocrProgress)}%`;
   }
 
-  function loadTesseract() {
-    if (window.Tesseract && typeof window.Tesseract.recognize === 'function') {
-      return Promise.resolve(window.Tesseract);
+  function applyOcrResult(result) {
+    app.draft.receipt_blob = result.file || app.draft.receipt_blob;
+    app.draft.receipt_data_url = result.dataUrl || app.draft.receipt_data_url;
+    const parsed = result.parsed || {};
+    const found = result.foundFields || [];
+
+    if (parsed.title) app.draft.title = parsed.title;
+    if (parsed.amount) app.draft.amount = String(parsed.amount);
+    if (parsed.expense_date) app.draft.expense_date = parsed.expense_date;
+    if (parsed.payment_mode) app.draft.payment_mode = parsed.payment_mode;
+    if (parsed.notes) app.draft.notes = parsed.notes;
+
+    if (found.length) {
+      app.ocrFoundSummary = `Extracted: ${found.join(' • ')}`;
+      showToast(`OCR extracted ${found.join(', ')}`, 'success');
+    } else if (result.rawText) {
+      app.draft.notes = result.rawText.replace(/\s+/g, ' ').slice(0, 220);
+      app.ocrError = 'Text was extracted into Notes, but Title/Amount could not be confidently matched. Please verify before submitting.';
+      showToast('Partial OCR read — verify fields', 'error');
     }
-    if (tesseractPromise) return tesseractPromise;
-    tesseractPromise = new Promise((resolve, reject) => {
-      const s = document.createElement('script');
-      s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
-      s.async = true;
-      s.onload = () => {
-        if (window.Tesseract && typeof window.Tesseract.recognize === 'function') resolve(window.Tesseract);
-        else { tesseractPromise = null; reject(new Error('Tesseract.js loaded without recognize() API')); }
-      };
-      s.onerror = () => {
-        tesseractPromise = null; // Allow clean retry on next scan!
-        reject(new Error('Could not load Tesseract.js from CDN (check internet connection)'));
-      };
-      document.head.appendChild(s);
-    });
-    return tesseractPromise;
   }
 
-  /* High-contrast grayscale preprocessing for crisp receipt OCR */
-  function preprocessReceiptImage(dataUrl) {
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      img.onload = () => {
-        try {
-          const srcW = img.naturalWidth || img.width;
-          const srcH = img.naturalHeight || img.height;
-          if (!srcW || !srcH) { reject(new Error('Invalid image dimensions')); return; }
+  async function captureFrameFromVideo() {
+    const v = document.getElementById('cameraVideo');
+    if (!v || !v.videoWidth || !v.videoHeight) {
+      showToast('Camera frame not ready yet — wait a moment and tap shutter again', 'error');
+      return;
+    }
+    if (!window.KurrencyOCR) {
+      showToast('OCR scanner module failed to load (ocr-scanner.js missing)', 'error');
+      return;
+    }
 
-          // Scale to optimal receipt OCR resolution (900px min if small, 1400px max if huge)
-          let targetW = srcW;
-          if (srcW > 1400) targetW = 1400;
-          else if (srcW < 900) targetW = Math.min(1200, Math.round(srcW * 2));
-          const targetH = Math.round(srcH * (targetW / srcW));
+    app.draft = createEmptyDraft();
+    app.draft.paid_by_name = currentUserName();
+    app.draft.category = (app.categories[0] && app.categories[0].name) || 'Other';
+    app.ocrError = '';
+    app.ocrFoundSummary = '';
+    app.ocrStatus = 'Preparing image...';
+    app.ocrProgress = 8;
 
-          const canvas = document.createElement('canvas');
-          canvas.width = targetW;
-          canvas.height = targetH;
-          const ctx = canvas.getContext('2d', { willReadFrequently: true });
-          ctx.drawImage(img, 0, 0, targetW, targetH);
+    try {
+      // Snapshot frame onto canvas BEFORE stopping the live video stream
+      const snapCanvas = document.createElement('canvas');
+      const scale = Math.min(1, 1600 / v.videoWidth);
+      snapCanvas.width = Math.round(v.videoWidth * scale);
+      snapCanvas.height = Math.round(v.videoHeight * scale);
+      snapCanvas.getContext('2d').drawImage(v, 0, 0, snapCanvas.width, snapCanvas.height);
+      const previewUrl = snapCanvas.toDataURL('image/jpeg', 0.9);
+      app.draft.receipt_data_url = previewUrl;
+      app.draft.receipt_blob = new File([window.KurrencyOCR.dataUrlToBlob(previewUrl)], `receipt-${Date.now()}.jpg`, { type: 'image/jpeg' });
+      const blob = await new Promise((res) => snapCanvas.toBlob ? snapCanvas.toBlob((b) => res(b), 'image/jpeg', 0.9) : res(null));
+      if (blob) app.draft.receipt_blob = new File([blob], `receipt-${Date.now()}.jpg`, { type: 'image/jpeg' });
 
-          const imgData = ctx.getImageData(0, 0, targetW, targetH);
-          const d = imgData.data;
-          const pixelCount = targetW * targetH;
-          const grays = new Uint8Array(pixelCount);
-          const hist = new Uint32Array(256);
+      stopLiveCamera();
+      renderCameraTab();
 
-          // Step 1: Luminance grayscale
-          for (let i = 0, p = 0; i < d.length; i += 4, p++) {
-            const g = Math.min(255, Math.max(0, Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2])));
-            grays[p] = g;
-            hist[g]++;
-          }
-
-          // Step 2: 2%-98% percentile contrast stretch (handles dim lighting / thermal fade)
-          const lowCut = Math.floor(pixelCount * 0.02);
-          const highCut = Math.floor(pixelCount * 0.98);
-          let acc = 0, minG = 0, maxG = 255;
-          for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= lowCut) { minG = v; break; } }
-          acc = 0;
-          for (let v = 255; v >= 0; v--) { acc += (hist[v]); if (acc >= pixelCount - highCut) { maxG = v; break; } }
-          const range = Math.max(20, maxG - minG);
-
-          // Step 3: Apply high-contrast S-curve push around midpoint for crisp ink vs paper
-          for (let i = 0, p = 0; i < d.length; i += 4, p++) {
-            let norm = (grays[p] - minG) / range;
-            norm = Math.max(0, Math.min(1, norm));
-            // Boost contrast cleanly without harsh clipping that drops thin characters
-            const contrasted = norm < 0.5
-              ? Math.pow(norm * 2, 1.35) / 2
-              : 1 - Math.pow((1 - norm) * 2, 1.35) / 2;
-            const out = Math.round(contrasted * 255);
-            d[i] = out;
-            d[i + 1] = out;
-            d[i + 2] = out;
-            d[i + 3] = 255;
-          }
-
-          ctx.putImageData(imgData, 0, 0);
-          resolve(canvas.toDataURL('image/png'));
-        } catch (err) {
-          reject(err);
-        }
-      };
-      img.onerror = () => reject(new Error('Could not decode receipt image for OCR preprocessing'));
-      img.src = dataUrl;
-    });
+      const result = await window.KurrencyOCR.scanFile(app.draft.receipt_blob, setOcrProgress);
+      applyOcrResult(result);
+    } catch (err) {
+      stopLiveCamera();
+      const msg = (err && err.message) ? err.message : String(err || 'Unknown OCR failure');
+      app.ocrError = `OCR failed: ${msg}`;
+      console.error('[Kurrency OCR Error]', err);
+      showToast(`OCR failed: ${msg}`, 'error');
+    } finally {
+      app.ocrStatus = '';
+      app.ocrProgress = 0;
+      renderCameraTab();
+      openTenFieldBillModal();
+    }
   }
 
-  /* Regex & Heuristic Receipt Parser -> Auto-fills 10-field pop-up */
-  function parseReceiptOcr(text) {
-    const raw = String(text || '').replace(/\r/g, '');
-    const lines = raw.split('\n').map((l) => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
-    const out = {};
-
-    // 1. Title / Merchant: first clean non-numeric header line (skip invoice boilerplate)
-    const boilerplate = /^(tax\s*invoice|invoice|cash\s*memo|bill\s*(of\s*supply)?|receipt|original|duplicate|triplicate|welcome|thank\s*you|gstin|gst\s*no|cin\s*no|fssai|pan\s*no|tel|phone|mob|ph\.|email|www\.|http|date|time|table|token|order\s*no|bill\s*no|sr\.?\s*no)/i;
-    for (const line of lines) {
-      if (line.length < 3 || line.length > 52) continue;
-      if (boilerplate.test(line)) continue;
-      if (/^[\d\s\-/:.,*#=+|₹$]+$/.test(line)) continue;
-      if (/\b\d{2}[-/.]\d{2}[-/.]\d{2,4}\b/.test(line)) continue;
-      const letters = (line.match(/[A-Za-z]/g) || []).length;
-      if (letters >= 3) {
-        out.title = line.replace(/^[^A-Za-z]+/, '').slice(0, 48).trim();
-        break;
-      }
+  async function processReceiptFile(file) {
+    if (!window.KurrencyOCR) {
+      showToast('OCR scanner module failed to load (ocr-scanner.js missing)', 'error');
+      return;
     }
 
-    // 2. Amount (₹): prioritize Grand Total / Net / Total / Amount / Rs / ₹ / INR
-    const parseMoneyNums = (str) => {
-      const cleaned = str.replace(/(\d)\s+(?=\d{2}\b)/g, '$1.'); // occasional OCR space instead of decimal
-      const matches = [...cleaned.matchAll(/(?:₹|rs\.?|inr)?\s*([0-9]{1,3}(?:,[0-9]{2,3})+(?:\.[0-9]{1,2})?|[0-9]{1,6}(?:\.[0-9]{1,2})?)/gi)];
-      return matches
-        .map((m) => parseFloat(m[1].replace(/,/g, '')))
-        .filter((n) => !Number.isNaN(n) && n >= 1 && n <= 5000000);
-    };
-
-    const priorityRegex = /(grand\s*total|net\s*payable|net\s*amount|amount\s*payable|amount\s*paid|total\s*payable|total\s*amount|bill\s*amount|total\s*due|final\s*total|\bnet\b|\btotal\b|\bamount\b)/i;
-    const skipTotalRegex = /(sub\s*total|subtotal|cgst|sgst|igst|discount|saved|items?|qty|quantity|gstin|phone|mobile|bill\s*no|invoice\s*no|order\s*no|ref\s*no)/i;
-    const currencyRegex = /(?:₹|rs\.?|inr)\s*([0-9]{1,3}(?:,[0-9]{2,3})*(?:\.[0-9]{1,2})?|[0-9]+(?:\.[0-9]{1,2})?)/gi;
-
-    let priorityAmounts = [];
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-      if (!priorityRegex.test(line) || skipTotalRegex.test(line)) continue;
-      let nums = parseMoneyNums(line);
-      // Often label is on line i and value is on line i+1
-      if (!nums.length && lines[i + 1]) nums = parseMoneyNums(lines[i + 1]);
-      if (nums.length) priorityAmounts.push(nums[nums.length - 1]);
-    }
-
-    if (priorityAmounts.length) {
-      out.amount = Math.max(...priorityAmounts);
-    } else {
-      const currMatches = [...raw.matchAll(currencyRegex)]
-        .map((m) => parseFloat(m[1].replace(/,/g, '')))
-        .filter((n) => !Number.isNaN(n) && n >= 1 && n <= 5000000);
-      if (currMatches.length) out.amount = Math.max(...currMatches);
-    }
-
-    // 3. Date: ISO, DD/MM/YYYY, DD-MM-YYYY, DD.MM.YY, written month ("30 Dec 2026")
-    const MONTHS = { jan: '01', feb: '02', mar: '03', apr: '04', may: '05', jun: '06', jul: '07', aug: '08', sep: '09', oct: '10', nov: '11', dec: '12' };
-    const toValidIso = (yyyy, mm, dd) => {
-      const y = Number(yyyy), m = Number(mm), d = Number(dd);
-      if (y < 2020 || y > 2099 || m < 1 || m > 12 || d < 1 || d > 31) return '';
-      return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-    };
-
-    const iso = raw.match(/\b(20\d{2})[-/.](0?[1-9]|1[0-2])[-/.](0?[1-9]|[12]\d|3[01])\b/);
-    const dmy4 = raw.match(/\b(0?[1-9]|[12]\d|3[01])[-/.](0?[1-9]|1[0-2])[-/.](20\d{2})\b/);
-    const dmy2 = raw.match(/\b(0?[1-9]|[12]\d|3[01])[-/.](0?[1-9]|1[0-2])[-/.](\d{2})\b/);
-    const textDate1 = raw.match(/\b(0?[1-9]|[12]\d|3[01])[\s\-,.]*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\s\-,.]*(20\d{2}|\d{2})\b/i);
-    const textDate2 = raw.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\s\-,.]*(0?[1-9]|[12]\d|3[01])[\s\-,.]*(20\d{2}|\d{2})\b/i);
-
-    if (iso) out.expense_date = toValidIso(iso[1], iso[2], iso[3]);
-    else if (dmy4) out.expense_date = toValidIso(dmy4[3], dmy4[2], dmy4[1]);
-    else if (dmy2) out.expense_date = toValidIso('20' + dmy2[3], dmy2[2], dmy2[1]);
-    else if (textDate1) {
-      const yr = textDate1[3].length === 2 ? '20' + textDate1[3] : textDate1[3];
-      out.expense_date = toValidIso(yr, MONTHS[textDate1[2].toLowerCase().slice(0, 3)], textDate1[1]);
-    } else if (textDate2) {
-      const yr = textDate2[3].length === 2 ? '20' + textDate2[3] : textDate2[3];
-      out.expense_date = toValidIso(yr, MONTHS[textDate2[1].toLowerCase().slice(0, 3)], textDate2[2]);
-    }
-
-    // 4. Payment Mode heuristic
-    if (/\b(upi|gpay|google\s*pay|phonepe|paytm|bhim|utr)\b/i.test(raw)) out.payment_mode = 'UPI';
-    else if (/\b(credit\s*card|visa|mastercard|amex|rupay\s*credit)\b/i.test(raw)) out.payment_mode = 'Credit Card';
-    else if (/\b(debit\s*card|atm\s*card)\b/i.test(raw)) out.payment_mode = 'Debit Card';
-    else if (/\b(neft|imps|rtgs|net\s*bank|bank\s*transfer)\b/i.test(raw)) out.payment_mode = 'Bank Transfer';
-    else if (/\bcash\b/i.test(raw)) out.payment_mode = 'Cash';
-
-    // 5. Notes / Description: clean extracted OCR text summary (short preview)
-    const refMatch = raw.match(/(?:utr|upi\s*ref|ref(?:\s*no\.?)?|rrn|inv(?:oice)?\s*(?:no\.?|#))[:\s#\-]*([A-Z0-9\-\/]{4,22})/i);
-    const previewLines = lines
-      .filter((l) => l !== out.title && l.length >= 4 && !/^[=\-*_~]+$/.test(l))
-      .slice(0, 5)
-      .join(' | ');
-    const notesParts = [];
-    if (refMatch) notesParts.push(`Ref: ${refMatch[1]}`);
-    if (previewLines) notesParts.push(previewLines.slice(0, 190));
-    if (notesParts.length) out.notes = notesParts.join(' — ');
-
-    return out;
-  }
-
-  async function processReceiptFile(file, existingDataUrl) {
     app.draft = createEmptyDraft();
     app.draft.paid_by_name = currentUserName();
     app.draft.category = (app.categories[0] && app.categories[0].name) || 'Other';
     app.draft.receipt_blob = file;
     app.ocrError = '';
     app.ocrFoundSummary = '';
+    app.ocrStatus = 'Preparing image...';
+    app.ocrProgress = 8;
+    renderCameraTab();
 
     try {
-      app.draft.receipt_data_url = existingDataUrl || await new Promise((res, rej) => {
-        const r = new FileReader();
-        r.onload = () => res(r.result);
-        r.onerror = () => rej(new Error('Could not read image file'));
-        r.readAsDataURL(file);
-      });
-
-      app.ocrStatus = 'Preparing receipt image...';
-      app.ocrProgress = 8;
-      renderCameraTab();
-
-      // Pre-process to high-contrast grayscale canvas image before OCR
-      const grayscaleDataUrl = await preprocessReceiptImage(app.draft.receipt_data_url);
-      setOcrProgress('Loading OCR engine...', 18);
-
-      const Tesseract = await loadTesseract();
-      setOcrProgress('Scanning receipt... 0%', 24);
-
-      const result = await Tesseract.recognize(grayscaleDataUrl, 'eng', {
-        logger: (m) => {
-          if (!m || !m.status) return;
-          if (m.status === 'loading tesseract core') {
-            setOcrProgress('Loading OCR core...', 22);
-          } else if (m.status === 'loading language traineddata') {
-            setOcrProgress(`Loading English model... ${Math.round((m.progress || 0) * 100)}%`, 25 + (m.progress || 0) * 20);
-          } else if (m.status === 'recognizing text') {
-            const p = Math.round((m.progress || 0) * 100);
-            setOcrProgress(`Scanning receipt... ${p}%`, 45 + (m.progress || 0) * 53);
-          }
-        }
-      });
-
-      const extractedText = result && result.data ? String(result.data.text || '').trim() : '';
-      if (!extractedText) {
-        app.ocrError = 'OCR completed, but no readable text was detected in this photo. Try brighter lighting or fill the fields below.';
-        showToast('No readable text detected — review manually', 'error');
-      } else {
-        const parsed = parseReceiptOcr(extractedText);
-        const found = [];
-        if (parsed.title) { app.draft.title = parsed.title; found.push('Merchant'); }
-        if (parsed.amount) { app.draft.amount = String(parsed.amount); found.push(`₹${parsed.amount}`); }
-        if (parsed.expense_date) { app.draft.expense_date = parsed.expense_date; found.push('Date'); }
-        if (parsed.payment_mode) { app.draft.payment_mode = parsed.payment_mode; found.push(parsed.payment_mode); }
-        if (parsed.notes) { app.draft.notes = parsed.notes; found.push('Notes'); }
-
-        if (found.length) {
-          app.ocrFoundSummary = `Extracted: ${found.join(' • ')}`;
-          showToast(`OCR extracted ${found.join(', ')}`, 'success');
-        } else {
-          app.draft.notes = extractedText.replace(/\s+/g, ' ').slice(0, 220);
-          app.ocrError = 'Text was read into Notes, but Title/Amount could not be confidently matched. Please verify before submitting.';
-          showToast('Partial OCR read — please verify fields', 'error');
-        }
-      }
+      const result = await window.KurrencyOCR.scanFile(file, setOcrProgress);
+      applyOcrResult(result);
     } catch (err) {
       const msg = (err && err.message) ? err.message : String(err || 'Unknown OCR failure');
       app.ocrError = `OCR failed: ${msg}`;
