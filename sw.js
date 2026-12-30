@@ -1,12 +1,12 @@
 /* Kurrency Minimal Service Worker — GitHub Pages /Kurrency/ */
-const CACHE_NAME = 'kurrency-pwa-v6';
+const CACHE_NAME = 'kurrency-pwa-v7';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './styles.css?v=6',
-  './config.js?v=6',
-  './app.js?v=6',
+  './styles.css?v=7',
+  './config.js?v=7',
+  './app.js?v=7',
   './icons/icon-192.png',
   './icons/icon-512.png'
 ];

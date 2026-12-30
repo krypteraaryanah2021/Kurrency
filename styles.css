@@ -736,14 +736,53 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   left: 50%;
   transform: translateX(-50%);
   z-index: 20;
-  padding: 8px 14px;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.78);
+  width: min(86%, 300px);
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.84);
   border: 1px solid rgba(255, 252, 0, 0.55);
-  color: var(--snap-yellow);
-  font-size: 0.74rem;
+  color: #FFFFFF;
+  font-size: 0.76rem;
   font-weight: 800;
-  backdrop-filter: blur(8px);
+  text-align: center;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+}
+.ocr-progress-label {
+  color: var(--snap-yellow);
+  margin-bottom: 6px;
+}
+.ocr-progress-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+.ocr-progress-bar {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--snap-yellow);
+  transition: width 0.2s ease;
+}
+.ocr-notice {
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.38;
+  margin-bottom: 12px;
+}
+.ocr-notice.error {
+  background: var(--snap-red-soft);
+  border: 1px solid rgba(242, 60, 87, 0.4);
+  color: var(--snap-red);
+}
+.ocr-notice.ok {
+  background: var(--snap-green-soft);
+  border: 1px solid rgba(46, 213, 115, 0.4);
+  color: #147A3C;
 }
 
 .camera-bottom-dock {
