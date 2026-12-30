@@ -288,6 +288,7 @@ begin
   end if;
 
   if p_target_mode = 'sadasya' then
+    perform set_config('app.pin_verified', 'true', true);
     update public.profiles set active_mode = 'sadasya' where id = v_uid;
     return jsonb_build_object('ok', true, 'active_mode', 'sadasya');
   end if;
@@ -307,6 +308,7 @@ begin
     return jsonb_build_object('ok', false, 'error', 'Incorrect PIN');
   end if;
 
+  perform set_config('app.pin_verified', 'true', true);
   update public.profiles set active_mode = p_target_mode where id = v_uid;
 
   insert into public.audit_log (actor_id, actor_name, actor_role, action, detail)
@@ -327,17 +329,17 @@ security definer
 set search_path = ''
 as $$
 begin
-  if current_setting('role', true) = 'postgres' or current_setting('role', true) = 'service_role' then
-    return new;
-  end if;
-  if not (select private.is_koshanayak()) then
-    new.role := old.role;
-    new.approval_status := old.approval_status;
-    new.approved_by := old.approved_by;
-    new.approved_at := old.approved_at;
-    -- active_mode is only changed via SECURITY DEFINER verify_and_switch_mode()
-    if current_user <> 'postgres' then
+  -- Block direct client self-escalation via PostgREST (role is 'authenticated' or 'anon')
+  -- SQL Editor / service_role / migrations bypass cleanly.
+  if coalesce(current_setting('role', true), '') in ('authenticated', 'anon') then
+    if coalesce(current_setting('app.pin_verified', true), '') <> 'true' then
       new.active_mode := old.active_mode;
+    end if;
+    if not (select private.is_koshanayak()) then
+      new.role := old.role;
+      new.approval_status := old.approval_status;
+      new.approved_by := old.approved_by;
+      new.approved_at := old.approved_at;
     end if;
   end if;
   return new;
