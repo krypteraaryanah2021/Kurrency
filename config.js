@@ -4,6 +4,6 @@
 window.KURRENCY_CONFIG = {
   SUPABASE_URL: 'https://obscurgmbcejswwsqcyj.supabase.co',
   SUPABASE_ANON_KEY: 'PASTE_YOUR_PUBLISHABLE_KEY_HERE',
-  REDIRECT_URL: 'https://krypteraaryanah2021.github.io/Kurrency/',
+  REDIRECT_URL: window.location.origin + '/Kurrency/',
   RECEIPTS_BUCKET: 'receipts'
 };

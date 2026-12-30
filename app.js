@@ -15,10 +15,11 @@
     RECEIPTS_BUCKET: 'receipts'
   };
 
+  const RAW_KEY = String(CONFIG.SUPABASE_ANON_KEY || '').trim();
   const IS_SUPABASE_CONFIGURED = Boolean(
     CONFIG.SUPABASE_URL &&
-    CONFIG.SUPABASE_ANON_KEY &&
-    !CONFIG.SUPABASE_ANON_KEY.includes('PASTE_YOUR_')
+    RAW_KEY &&
+    !RAW_KEY.includes('PASTE_YOUR_')
   );
 
   const LOCAL_STORE_KEY = 'kurrency_v10_state';
@@ -217,11 +218,19 @@
   function showToast(msg, type) {
     const c = document.getElementById('toastContainer');
     if (!c) return;
+    const text = String(msg || '');
+    // Prevent duplicate stacked banners/toasts with the same message
+    const existing = Array.from(c.querySelectorAll('.toast')).find((t) => t.textContent === text);
+    if (existing) {
+      if (existing._hideTimer) clearTimeout(existing._hideTimer);
+      existing._hideTimer = setTimeout(() => existing.remove(), 2700);
+      return;
+    }
     const el = document.createElement('div');
     el.className = 'toast' + (type ? ' ' + type : '');
-    el.textContent = msg;
+    el.textContent = text;
     c.appendChild(el);
-    setTimeout(() => el.remove(), 2700);
+    el._hideTimer = setTimeout(() => el.remove(), 2700);
   }
 
   function openModal(title, html) {
@@ -288,8 +297,12 @@
     `;
 
     document.getElementById('googleSignInBtn').addEventListener('click', () => {
-      if (!sb) {
+      if (!IS_SUPABASE_CONFIGURED) {
         showToast('Paste your Supabase Publishable Key in config.js first', 'error');
+        return;
+      }
+      if (!sb) {
+        showToast('Supabase SDK failed to load. Check internet connection and refresh.', 'error');
         return;
       }
       signInWithGoogle();
@@ -304,8 +317,8 @@
     const { error } = await sb.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: CONFIG.REDIRECT_URL,
-        queryParams: { prompt: 'select_account' }
+        queryParams: { prompt: 'select_account' },
+        redirectTo: window.location.origin + '/Kurrency/'
       }
     });
     if (error) showToast(error.message, 'error');
